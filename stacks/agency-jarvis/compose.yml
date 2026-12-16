@@ -1,0 +1,44 @@
+name: agency-jarvis
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:2.50.9
+    container_name: jarvis_n8n
+    restart: unless-stopped
+    mem_limit: 1536m
+    ports:
+      - ${TAILSCALE_IP}:5678:5678
+    volumes:
+      - ./n8n_data:/home/node/.n8n
+    networks:
+      - jarvis_net
+    environment:
+      TZ: ${TZ}
+      GENERIC_TIMEZONE: ${TZ}
+      N8N_SECURE_COOKIE: 'false'
+      N8N_PORT: '5678'
+      N8N_PROTOCOL: ${N8N_PROTOCOL}
+      NODE_ENV: ${NODE_ENV}
+      NODE_OPTIONS: ${NODE_OPTIONS}
+  hermes:
+    image: nousresearch/hermes-agent:latest
+    container_name: jarvis_hermes
+    restart: unless-stopped
+    mem_limit: 512m
+    ports:
+      - ${TAILSCALE_IP}:9119:9119
+    volumes:
+      - ./hermes_data:/opt/data
+    networks:
+      - jarvis_net
+    command: gateway run
+    environment:
+      HERMES_UID: '1000'
+      HERMES_GID: '1000'
+      TZ: ${TZ}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY}
+      GROQ_API_KEY: ${GROQ_API_KEY}
+      WHATSAPP_ENABLED: 'true'
+      WHATSAPP_MODE: ${WHATSAPP_MODE}
+networks:
+  jarvis_net:
+    driver: bridge

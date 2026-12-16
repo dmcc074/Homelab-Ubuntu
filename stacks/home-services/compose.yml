@@ -1,0 +1,42 @@
+services:
+  nginx-proxy-manager:
+    image: jc21/nginx-proxy-manager:latest
+    container_name: nginx-proxy-manager
+    restart: unless-stopped
+    ports:
+      - 80:80
+      - 81:81
+      - 443:443
+    volumes:
+      - ./config/nginx:/data
+      - ./config/nginx/letsencrypt:/etc/letsencrypt
+  portainer:
+    image: portainer/portainer-ce:latest
+    container_name: portainer
+    restart: always
+    ports:
+      - ${HOST_IP}:9000:9000
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./config/portainer_data:/data
+  uptime-kuma:
+    image: louislam/uptime-kuma:1
+    container_name: uptime-kuma
+    restart: unless-stopped
+    ports:
+      - ${HOST_IP}:3001:3001
+    volumes:
+      - ./config/uptime-kuma:/app/data
+  jellyfin:
+    image: lscr.io/linuxserver/jellyfin:latest
+    container_name: jellyfin
+    ports:
+      - 8096:8096
+    volumes:
+      - ./config/jellyfin:/config
+      - /mnt/storage/data:/data
+    restart: unless-stopped
+    environment:
+      PUID: '1000'
+      PGID: '1000'
+      TZ: Europe/London
